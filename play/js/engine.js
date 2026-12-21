@@ -452,6 +452,7 @@ async function howTo() {
 // ---------- 起動 ----------
 window.addEventListener('load', async () => {
   GFX.init($('pic'));
+  GFX.overlay = $('ovl'); window.addEventListener('resize', () => GFX.relayout());
   if (xmasNow()) { const fx = $('fx'); fx.hidden = false; xmasFx(fx); }
   try { await Promise.all([document.fonts.load('16px "DotGothic16"'), loadSprites()]); } catch (e) { }
   titleScreen();
