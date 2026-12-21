@@ -40,6 +40,10 @@
   #pic { display: block; width: 100%; max-width: 100%; aspect-ratio: 3 / 2; image-rendering: pixelated; image-rendering: crisp-edges; background: #000; }
   /* 聖夜版：雪とイルミネーションを 重ねる（クリックは 下の 画面に 通す） */
   #fx { position: absolute; left: 9px; top: 9px; width: calc(100% - 18px); aspect-ratio: 3 / 2; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; }
+  /* 画面の 解像度で くっきり 描く 文字の 層（エンディングの 題名・章の 見出し・タイトル）。--u = 絵の 1ドットが 画面で 何pxか */
+  #ovl { position: absolute; left: 9px; top: 9px; width: calc(100% - 18px); aspect-ratio: 3 / 2; pointer-events: none; overflow: hidden; --u: 2px; }
+  #ovl .t { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; line-height: 1; font-family: var(--font); letter-spacing: .02em;
+    text-shadow: calc(var(--u) * -.55) 0 #000, calc(var(--u) * .55) 0 #000, 0 calc(var(--u) * -.55) #000, 0 calc(var(--u) * .55) #000, calc(var(--u) * 1) calc(var(--u) * 1) 0 var(--sh, transparent); }
   #cmdwin { display: flex; flex-direction: column; gap: 6px; }
   #cmdtitle { color: var(--gold); font-size: 14px; letter-spacing: .1em; min-height: 1.4em; }
   ul { list-style: none; margin: 0; padding: 0; }
@@ -109,7 +113,7 @@
 
 <div id="app">
   <div id="top">
-    <div class="win" id="picwin"><canvas id="pic" width="192" height="128" aria-label="ゲーム画面"></canvas><canvas id="fx" width="192" height="128" aria-hidden="true" hidden></canvas></div>
+    <div class="win" id="picwin"><canvas id="pic" width="192" height="128" aria-label="ゲーム画面"></canvas><canvas id="fx" width="192" height="128" aria-hidden="true" hidden></canvas><div id="ovl" aria-hidden="true"></div></div>
     <div class="win" id="cmdwin">
       <div id="cmdtitle"></div>
       <ul id="cmds"></ul>
