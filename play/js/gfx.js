@@ -441,12 +441,25 @@ function drawPerson(id, ex = 'n', x = 96) {
 // ---------- 画面へ ----------
 const GFX = {
   canvas: null,
+  overlay: null,   // ゲーム本体だけ：画面の 解像度で くっきり 描く 文字の 層（#ovl）。無い ときは キャンバスに 描く
   init(c) { this.canvas = c; cx = c.getContext('2d'); cx.imageSmoothingEnabled = false; },
+  clearText() { if (this.overlay) this.overlay.textContent = ''; },
+  relayout() { if (this.overlay && this.canvas) this.overlay.style.setProperty('--u', (this.canvas.clientWidth / W) + 'px'); },
   draw(bg, who, ex) {
+    this.clearText();
     (BG[bg] || BG.black)();
     if (who) drawPerson(who, ex);
   },
   text(lines, opt = {}) {
+    if (this.overlay) {
+      lines.forEach((l, i) => {
+        const size = l.size || 12, y = (l.y != null ? l.y : 64 + (i - (lines.length - 1) / 2) * (size + 8));
+        const d = document.createElement('div'); d.className = 't'; d.textContent = l.t;
+        d.style.cssText = 'left:50%;top:' + (y / H * 100).toFixed(3) + '%;font-size:calc(var(--u,2px) * ' + size + ');color:' + (l.c || C.w) + ';' + (l.shadow ? '--sh:' + l.shadow + ';' : '');
+        this.overlay.appendChild(d);
+      });
+      this.relayout(); return;
+    }
     cx.textAlign = 'center'; cx.textBaseline = 'middle';
     lines.forEach((l, i) => {
       const size = l.size || 12; cx.font = `${size}px "DotGothic16", monospace`;
@@ -455,8 +468,9 @@ const GFX = {
       cx.fillStyle = l.c || C.w; cx.fillText(l.t, 96, y);
     });
   },
-  card(a, b) { BG.card(); this.text([{ t: a, size: 11, c: C.G }, { t: b, size: 16, c: C.w, shadow: C.red }]); },
+  card(a, b) { this.clearText(); BG.card(); this.text([{ t: a, size: 11, c: C.G }, { t: b, size: 16, c: C.w, shadow: C.red }]); },
   title() {
+    this.clearText();
     BG.title();
     if (isXmas()) {
       R(0, 18, W, 50, 'rgba(0,0,0,.55)');
@@ -467,6 +481,7 @@ const GFX = {
     this.text([{ t: '婚期に消ゆ', size: 24, c: C.w, shadow: C.red, y: 34 }, { t: 'KONKI NI KIYU', size: 8, c: C.YL, y: 52 }]);
   },
   ending(bg, kind, title) {
+    this.clearText();
     (BG[bg] || BG.street)();
     R(0, 44, W, 40, 'rgba(0,0,0,.7)');
     this.text([{ t: kind, size: 16, c: kind !== 'BAD END' ? C.yl : C.RED, shadow: C.k, y: 56 }, { t: title, size: 10, c: C.w, y: 74 }]);
