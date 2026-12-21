@@ -650,6 +650,28 @@
     </div>
   </section>
 
+  <section id="xmas" aria-labelledby="h-xmas" hidden>
+    <div class="box">
+      <p class="label"><span>号外・聖夜版 特別付録（12/25まで）</span></p>
+      <h2 id="h-xmas">期間限定の聖夜版が出た。攻略は、やはり書かない。</h2>
+      <p style="font-size:14px; color:var(--gray);">雪とイルミネーション、全員サンタ帽。ついでに、終わり方が6つ増えた。名前だけ載せる。</p>
+      <ul class="ending-grid">
+        <li><i class="chk"></i>クリぼっち・フルコース</li>
+        <li><i class="chk"></i>イルミネーションは電気代</li>
+        <li><i class="chk"></i>予約が取れない</li>
+        <li><i class="chk"></i>リリース凍結期間</li>
+        <li><i class="chk"></i>忘年会が本命</li>
+        <li><i class="chk"></i>サンタの正体（隠し）</li>
+      </ul>
+      <ul class="ura">
+        <li>12月の会社で、忘年会が始まる。二次会の誘いは、断るのが大人である。<span class="cred">編集部実測（信頼度・高）</span></li>
+        <li>スマホに「イブの よやく」が増える。ホテルのレストランは、3か月前から満席らしい。電話するのは自由だが、結果は変わらない。<span class="cred">編集部実測（信頼度・高）</span></li>
+        <li>あと一歩でプロポーズに届かなかった人の前に、赤い服の男が現れる、という説がある。チャンスは1回だけ。<span class="cred">投稿者：匿名（信頼度・中）</span></li>
+        <li>この号外は12月25日 23時59分（日本時間）で消える。ゲームも、通常版に自動で戻る。<span class="cred">編集部（信頼度・高）</span></li>
+      </ul>
+    </div>
+  </section>
+
   <section id="diary" aria-labelledby="h-diary">
     <div class="box">
       <p class="label"><span>編集部の取材ノート</span></p>
@@ -726,11 +748,13 @@
 </footer>
 
 <script>window.SPRITE_BASE = '../play/';</script>
+<script src="../play/js/xmas.js"></script>
 <script src="../play/js/gfx.js"></script>
 <script>
 (function () {
   'use strict';
   const paint = (cv, fn) => { GFX.init(cv); fn(); };
+  if (typeof xmasOn === 'function' && xmasOn()) document.getElementById('xmas').hidden = false;
   const run = () => {
     document.querySelectorAll('[data-id]').forEach(card => {
       const cv = card.querySelector('canvas'), id = card.dataset.id, bg = card.dataset.bg;

@@ -50,12 +50,22 @@ const TRACKS = {
   bad: { bpm: 70,
     lead: 'E5 - - - D5 - C5 - | B4 - - - A4 - - - | F4 - - - E4 - D4 - | E4 - - - - - - -',
     bass: 'A2 - E3 - A3 - E3 - | E2 - B2 - E3 - B2 - | D2 - A2 - D3 - A2 - | E2 - B2 - E3 - - -' },
+  kiyoshi: { bpm: 92, leadType: 'triangle', leadVol: 0.1,
+    lead: 'G4 - - A4 G4 - | E4 - - - - - | G4 - - A4 G4 - | E4 - - - - - | D5 - - D5 B4 - | C5 - - C5 G4 - | A4 - A4 C5 B4 A4 | G4 - A4 G4 E4 - | A4 - A4 C5 B4 A4 | G4 - A4 G4 E4 - | D5 - D5 F5 D5 B4 | C5 - E5 - C5 G4 | E4 - G4 F4 D4 - | C4 - - - - -',
+    bass: 'C3 - - G3 - - | C3 - - G3 - - | C3 - - G3 - - | C3 - - G3 - - | G2 - - D3 - - | C3 - - G3 - - | F3 - - C3 - - | C3 - - G3 - - | F3 - - C3 - - | C3 - - G3 - - | G2 - - D3 - - | C3 - - G3 - - | G2 - - D3 - - | C3 - - - - -' },
+  jingle: { bpm: 126,
+    lead: 'E5 - E5 - E5 - - - | E5 - E5 - E5 - - - | E5 - G5 - C5 - - D5 | E5 - - - - - - - | F5 - F5 - F5 - F5 - | F5 - E5 - E5 - E5 - | E5 - D5 - D5 - E5 - | D5 - - - G5 - - - | E5 - E5 - E5 - - - | E5 - E5 - E5 - - - | E5 - G5 - C5 - - D5 | E5 - - - - - - - | F5 - F5 - F5 - F5 - | F5 - E5 - E5 - E5 - | G5 - G5 - F5 - D5 - | C5 - - - - - - -',
+    bass: 'C3 - G3 - C3 - G3 - | C3 - G3 - C3 - G3 - | C3 - G3 - C3 - G3 - | C3 - G3 - C3 - G3 - | F3 - C3 - F3 - C3 - | C3 - G3 - C3 - G3 - | G2 - D3 - G2 - D3 - | G2 - D3 - G2 - D3 - | C3 - G3 - C3 - G3 - | C3 - G3 - C3 - G3 - | C3 - G3 - C3 - G3 - | C3 - G3 - C3 - G3 - | F3 - C3 - F3 - C3 - | C3 - G3 - C3 - G3 - | G2 - D3 - G2 - D3 - | C3 - - - - - - -' },
   true: { bpm: 120,
     lead: 'C5 - E5 - G5 - C6 - | B5 - G5 - A5 - - - | F5 - A5 - C6 - F6 - | E6 - D6 - C6 - - - | A5 - C6 - B5 - A5 - | G5 - E5 - F5 - G5 - | A5 - B5 - C6 - D6 - | C6 - - - - - . .',
     bass: 'C3 . G3 . E3 . G3 . | G2 . D3 . F3 . D3 . | F2 . C3 . A3 . C3 . | C3 . G3 . E3 . G3 . | F2 . C3 . A3 . C3 . | C3 . G3 . E3 . G3 . | F2 . C3 . G2 . D3 . | C3 . G3 . C4 . . .' }
 };
 // 背景ごとの曲
 const BG_BGM = { title: 'title', home: 'home', office: 'office', cafe: 'cafe', gym: 'gym', lounge: 'lounge', izakaya: 'izakaya', library: 'library', hanabi: 'hanabi', jikka: 'jikka', jewelry: 'jewelry', french: 'lounge', bookfair: 'cafe', street: 'night', libnight: 'love', grape: 'sour', shinbashi: 'night' };
+
+// 聖夜版の あいだだけ、場面の 曲を クリスマスソングに 置きかえる
+const XMAS_BGM = { title: 'kiyoshi', home: 'kiyoshi', library: 'kiyoshi', street: 'kiyoshi', french: 'kiyoshi', libnight: 'kiyoshi',
+  cafe: 'jingle', office: 'jingle', gym: 'jingle', izakaya: 'jingle', lounge: 'jingle', jewelry: 'jingle', bookfair: 'jingle', shinbashi: 'jingle' };
 
 function parseScore(s) {
   const ev = []; let step = 0;
@@ -120,5 +130,5 @@ const BGM = {
     this.out = null;
   },
   resume() { if (this.want) { const w = this.want; this.cur = null; this.play(w); } },
-  forBg(bg) { if (bg in BG_BGM) this.play(BG_BGM[bg]); }
+  forBg(bg) { const x = typeof xmasOn === 'function' && xmasOn() && XMAS_BGM[bg]; if (x) return this.play(x); if (bg in BG_BGM) this.play(BG_BGM[bg]); }
 };

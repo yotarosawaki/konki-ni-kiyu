@@ -227,6 +227,16 @@ const BG = {
     R(40, 90, 2, 14, C.g); E(41, 90, 4, 2, C.yl);
     // ひとりの男（シルエット）
     E(96, 86, 3, 3, C.k); R(93, 89, 7, 10, C.k); R(94, 99, 2, 6, C.k); R(97, 99, 2, 6, C.k); R(99, 91, 2, 7, C.k);
+    if (isXmas()) {
+      // 聖夜版：街角の ツリー
+      const tx = 130, ty = 104;
+      R(tx - 2, ty - 6, 4, 6, C.woodD);
+      for (let i = 0; i < 3; i++) { const w = 19 - i * 5, y = ty - 8 - i * 9; for (let j = 0; j < 10; j++) { const ww = Math.round(w * (j + 1) / 10); R(tx - ww, y - 9 + j, ww * 2 + 1, 1, j % 2 ? C.grn : C.dgrn); } }
+      R(tx - 1, ty - 8 - 2 * 9 - 11, 3, 3, C.yl); R(tx - 2, ty - 8 - 2 * 9 - 10, 5, 1, C.yl);
+      const cols = [C.RED, C.yl, C.BLUE, C.PINK];
+      for (let i = 0; i < 9; i++) R(tx - 8 + ((i * 7) % 17), ty - 14 - ((i * 5) % 22), 2, 2, cols[i % 4]);
+      for (let i = 0; i < 14; i++) R((i * 31 + 5) % W, 100 + (i % 3) * 4, 1, 1, C.w);
+    }
   },
   card() { R(0, 0, W, H, C.k); for (let i = 0; i < W; i += 4) { R(i, 8, 2, 1, C.g); R(i, 119, 2, 1, C.g); } }
 };
@@ -258,6 +268,7 @@ const SPR = {};
 function loadSprites() {
   const jobs = [];
   for (const id of Object.keys(PEOPLE)) {
+    if (id === 'advisor') continue;   // アドバイザーは 立ち絵画像が なく、ドット絵で 描く
     for (const e of SPRITE_HAS_EX.includes(id) ? SPRITE_EX : ['n']) {
       jobs.push(new Promise(res => {
         const im = new Image();
@@ -270,7 +281,7 @@ function loadSprites() {
   return Promise.all(jobs);
 }
 
-function drawPerson(id, ex = 'n', x = 96) {
+function drawPersonRaw(id, ex = 'n', x = 96) {
   const s = PEOPLE[id]; if (!s) return;
   const sp = SPR[id + '_' + ex] || SPR[id + '_n'];
   if (sp) { cx.drawImage(sp, Math.round(x - sp.width / 2), H - sp.height); return; }
@@ -367,6 +378,50 @@ function drawPerson(id, ex = 'n', x = 96) {
   if (acc.includes('stubble')) for (let i = -6; i <= 6; i += 2) R(hx + i, hy + 13 - (Math.abs(i) > 4 ? 1 : 0), 1, 1, C.skinD);
 }
 
+// ---------- 聖夜版：サンタ帽 ----------
+// 立ち絵（画像）でも ドット絵でも、いったん 別キャンバスに 描いて 頭の位置を さがし、帽子を かぶせる。
+let _xc = null;
+const isXmas = () => typeof xmasOn === 'function' && xmasOn();
+function santaHat(c, cxh, brimY, hw) {
+  const prev = cx; cx = c;
+  const bw = Math.max(26, Math.round(hw * 0.98)), x0 = Math.round(cxh - bw / 2);
+  const hh = Math.max(15, Math.round(bw * 0.52));
+  for (let i = 0; i < hh; i++) {
+    const t = i / hh;
+    const w = Math.max(6, Math.round(bw * 0.88 * (1 - t) + 6 * t));
+    const off = Math.round(Math.sin(t * Math.PI * 0.62) * bw * 0.2);
+    const lx = x0 + Math.round((bw - w) / 2) + off;
+    R(lx, brimY - 1 - i, w, 1, C.RED);
+    R(lx + w - 2, brimY - 1 - i, 2, 1, C.red);
+    if (i % 5 === 2) R(lx + 2, brimY - 1 - i, 2, 1, '#fc8060');
+  }
+  const tipX = x0 + Math.round(bw / 2) + Math.round(Math.sin(0.62 * Math.PI) * bw * 0.2) + 3;
+  const tipY = brimY - hh;
+  E(tipX, tipY + 2, 3, 3, C.w); R(tipX - 1, tipY, 2, 1, C.G);
+  R(x0 - 2, brimY, bw + 4, 4, C.w); R(x0 - 2, brimY + 3, bw + 4, 1, C.G);
+  R(x0 - 2, brimY, 2, 1, C.k); R(x0 + bw, brimY, 2, 1, C.k);
+  cx = prev;
+}
+function drawPerson(id, ex = 'n', x = 96) {
+  if (!isXmas()) return drawPersonRaw(id, ex, x);
+  if (!_xc) { _xc = document.createElement('canvas'); _xc.width = W; _xc.height = H; }
+  const main = cx, o = _xc.getContext('2d');
+  o.clearRect(0, 0, W, H); o.imageSmoothingEnabled = false;
+  cx = o; drawPersonRaw(id, ex, x); cx = main;
+  try {
+    const d = o.getImageData(0, 0, W, H).data;
+    let top = -1;
+    for (let y = 0; y < H && top < 0; y++) for (let xx = 0; xx < W; xx++) if (d[(y * W + xx) * 4 + 3] > 40) { top = y; break; }
+    if (top >= 0) {
+      const my = top + Math.round((H - top) * 0.13);
+      let x0 = W, x1 = 0;
+      for (let xx = 0; xx < W; xx++) if (d[(my * W + xx) * 4 + 3] > 40) { x0 = Math.min(x0, xx); x1 = Math.max(x1, xx); }
+      if (x1 > x0) santaHat(o, (x0 + x1) / 2, top + Math.round((H - top) * 0.17), x1 - x0);
+    }
+  } catch (e) { }
+  main.drawImage(_xc, 0, 0);
+}
+
 // ---------- 画面へ ----------
 const GFX = {
   canvas: null,
@@ -387,6 +442,11 @@ const GFX = {
   card(a, b) { BG.card(); this.text([{ t: a, size: 11, c: C.G }, { t: b, size: 16, c: C.w, shadow: C.red }]); },
   title() {
     BG.title();
+    if (isXmas()) {
+      R(0, 18, W, 50, 'rgba(0,0,0,.55)');
+      this.text([{ t: '婚期に消ゆ', size: 24, c: C.w, shadow: C.red, y: 34 }, { t: 'KONKI NI KIYU', size: 8, c: C.YL, y: 50 }, { t: '★ 聖夜版 ★', size: 10, c: C.yl, shadow: C.red, y: 62 }]);
+      return;
+    }
     R(0, 18, W, 40, 'rgba(0,0,0,.55)');
     this.text([{ t: '婚期に消ゆ', size: 24, c: C.w, shadow: C.red, y: 34 }, { t: 'KONKI NI KIYU', size: 8, c: C.YL, y: 52 }]);
   },

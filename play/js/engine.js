@@ -157,6 +157,9 @@ function give(it) { if (!G.items.includes(it)) G.items.push(it); SFX.ok(); popup
 function has(it) { return G.items.includes(it); }
 function take(it) { G.items = G.items.filter(x => x !== it); }
 function seenEndings() { return (store.get(KEY.end) || []).filter(k => ENDINGS[k]); }
+const xmasNow = () => (typeof xmasOn === 'function' && xmasOn());
+function availEndings() { return Object.keys(ENDINGS).filter(k => !ENDINGS[k].xmas || xmasNow()); }
+function seenCount() { const a = availEndings(); return seenEndings().filter(k => a.includes(k)).length; }
 
 // ---------- 婚活アドバイザーの診断（BAD END の あと）----------
 async function advisorScene(id) {
@@ -166,13 +169,16 @@ async function advisorScene(id) {
   scene('advice', 'advisor', 'n');
   $('msgwin').classList.add('bubble');
   track('advisor_view', { ending_id: id });
-  await say('婚活アドバイザー「……こういうケース、見た ことが あります」', ...lines.map(l => 'アドバイザー「' + l + '」'));
+  const xm = xmasNow();
+  await say(xm ? '婚活アドバイザー「メリークリスマス。……と 言える 状況では、なさそう ですね」' : '婚活アドバイザー「……こういうケース、見た ことが あります」',
+    ...lines.map(l => 'アドバイザー「' + l + '」'),
+    ...(xm ? ['アドバイザー「聖夜は 年に 一度。でも、動き出す 日は、今日でも 遅く ありません」'] : []));
   $('msgwin').classList.remove('bubble');
 }
 
 // ---------- 結婚相談所への案内（BAD END の最後）----------
 const CFM_URL = 'https://cf-m.jp/contact';
-const CFM_LINK = id => CFM_URL + '?utm_source=konki&utm_medium=game&utm_campaign=badend&utm_content=' + id;
+const CFM_LINK = id => CFM_URL + '?utm_source=konki&utm_medium=game&utm_campaign=' + (xmasNow() ? 'xmas2026' : 'badend') + '&utm_content=' + id;
 async function consult(id) {
   const gentle = id === 'mental';
   noface(); BGM.play('cafe');
@@ -181,6 +187,10 @@ async function consult(id) {
     '（PR）CODE FOR MARRIAGE からの ごあんない',
     'しんどい ときは、婚活を 休んで いい。急がなくて いい。',
     '話を 聞いて ほしく なったら、ITエンジニア専門の 結婚相談所「CODE FOR MARRIAGE」の オンライン無料相談 という 手も ある。'
+  ] : xmasNow() ? [
+    '（PR）CODE FOR MARRIAGE からの ごあんない',
+    'クリスマスを 一人で 過ごす ことが、悪い わけじゃ ない。でも、来年の 聖夜まで 何も 変えない のは、障害を 放置するのと 同じ だ。',
+    '年が 明ける 前に、ITエンジニア専門の 結婚相談所「CODE FOR MARRIAGE」の オンライン無料相談で、まず 現状を ログに 出して みない か。担当カウンセラーは、元ITエンジニア。'
   ] : [
     '（PR）CODE FOR MARRIAGE からの ごあんない',
     '婚活を ひとりで 抱えこむのは、障害対応を ひとりで 抱えこむのと 同じくらい 危ない。',
@@ -194,13 +204,28 @@ async function consult(id) {
   }
 }
 
+// ---------- シェア ----------
+const SHARE_URL = 'https://konki.cf-m.jp/';
+async function shareEnding(id) {
+  const e = ENDINGS[id], xm = xmasNow();
+  const text = e.type === 'true' ? `『婚期に消ゆ』でプロポーズに成功しました！到達率1%のTRUE END「${e.title}」`
+    : e.type === 'secret' ? `『婚期に消ゆ』${xm ? '聖夜版で' : 'で'}隠しエンディング「${e.title}」に到達しました！`
+    : `『婚期に消ゆ』${xm ? '聖夜版' : ''}で「${e.title}」のBAD ENDに消えました…（No.${e.no}）`;
+  const href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(SHARE_URL)
+    + '&hashtags=' + encodeURIComponent(xm ? '婚期に消ゆ,聖夜版' : '婚期に消ゆ');
+  while (true) {
+    const i = await ask('この けっかを みんなに おしえる？', ['Xで シェアする', 'ゲームを おわる'], { links: { 0: href }, onLink: () => track('share_click', { ending_id: id }) });
+    if (i === 1) break;
+  }
+}
+
 // ---------- エンディング ----------
 async function END(id) {
   const e = ENDINGS[id];
   const seen = seenEndings(); if (!seen.includes(id)) { seen.push(id); store.set(KEY.end, seen); }
   const kind = e.type === 'true' ? 'TRUE END' : e.type === 'secret' ? 'SECRET END' : 'BAD END';
-  track('ending_reached', { ending_id: id, ending_no: e.no, ending_type: e.type || 'bad' });
-  if (!e.type) counterBump('bad');   // 「バッドエンドの 回数」は、正式な BAD END だけを 数える
+  track('ending_reached', { ending_id: id, ending_no: e.no, ending_type: e.type || 'bad', xmas: xmasNow() ? 1 : 0 });
+  if (!e.type) { counterBump('bad'); if (xmasNow()) counterBump('xmasBad'); }   // 「バッドエンドの 回数」は、正式な BAD END だけを 数える
   $('cmdtitle').textContent = ''; $('cmds').innerHTML = '';
   scene(e.bg || 'street');
   BGM.play(e.type ? 'true' : 'bad');
@@ -209,8 +234,8 @@ async function END(id) {
   GFX.ending(e.bg || 'street', kind, `No.${e.no}「${e.title}」`);
   await say(`――― ${kind} No.${e.no}「${e.title}」 ―――`, `タツの ひとこと：\n「${e.yasu}」`);
   if (!e.type) { await advisorScene(id); await consult(id); }   // 診断と 相談への案内は BAD END のときだけ
-  const total = Object.keys(ENDINGS).length;
-  await say(`みた エンディング：${seenEndings().length} / ${total}\n\nおわり`);
+  await shareEnding(id);
+  await say(`みた エンディング：${seenCount()} / ${availEndings().length}\n\nおわり`);
   G = null;
   throw ENDSIG;
 }
@@ -219,7 +244,7 @@ async function END(id) {
 async function sour(def) {
   scene('grape'); noface();
   await say('〜 すっぱい ブドウの じかん 〜', ...def.intro);
-  let opts = shuffle(def.opts.slice());
+  let opts = shuffle(def.opts.concat(typeof xmasSourOpts === 'function' ? xmasSourOpts() : []));
   while (true) {
     const shaky = G.mental < 35;
     const labels = opts.map(o => o.cont && shaky ? '……' + o.t.replace(/^……/, '') + '……？' : o.t);
@@ -391,24 +416,25 @@ async function afterCmd(cmd) {
 async function titleScreen() {
   G = null; status(); curWho = null;
   GFX.title(); BGM.play('title');
-  typeText('〜33さい エンジニア、けっこんへの ながい みち〜\n\n© 2026 CodeForMarriage');
+  typeText(titleLine());
   while (true) {
     const i = await menu(['はじめから', 'つづきから', 'エンディング', 'あそびかた', 'せってい'], { title: 'タイトル' });
     IN.skip = true;
-    if (i === 0) { G = newState(); track('game_start'); counterBump('attempts'); return play(); }
+    if (i === 0) { G = newState(); track('game_start', { xmas: xmasNow() ? 1 : 0 }); counterBump('attempts'); if (xmasNow()) counterBump('xmasAttempts'); return play(); }
     if (i === 1) { if (await loadMenu()) { track('game_continue', { chapter: G.ch }); return play(); } }
     if (i === 2) await endingList();
     if (i === 3) await howTo();
     if (i === 4) await optMenu();
     GFX.title(); BGM.play('title');
-    typeText('〜33さい エンジニア、けっこんへの ながい みち〜\n\n© 2026 CodeForMarriage');
+    typeText(titleLine());
   }
 }
+function titleLine() { return '〜33さい エンジニア、けっこんへの ながい みち〜\n' + (xmasNow() ? '★ 期間限定 聖夜版（12/25まで）★' : '') + '\n© 2026 CodeForMarriage'; }
 async function endingList() {
-  const seen = seenEndings(), all = Object.entries(ENDINGS).sort((a, b) => a[1].no - b[1].no);
+  const seen = seenEndings(), avail = availEndings(), all = Object.entries(ENDINGS).filter(([k]) => avail.includes(k)).sort((a, b) => a[1].no - b[1].no);
   const lines = all.map(([id, e]) => `${String(e.no).padStart(2, '0')} ${seen.includes(id) ? e.title : '？？？？？？'}`);
   const pages = [];
-  for (let i = 0; i < lines.length; i += 6) pages.push(`みた エンディング ${seen.length}/${all.length}\n` + lines.slice(i, i + 6).join('\n'));
+  for (let i = 0; i < lines.length; i += 6) pages.push(`みた エンディング ${seenCount()}/${all.length}\n` + lines.slice(i, i + 6).join('\n'));
   await say(...pages);
 }
 async function howTo() {
@@ -425,6 +451,7 @@ async function howTo() {
 // ---------- 起動 ----------
 window.addEventListener('load', async () => {
   GFX.init($('pic'));
+  if (xmasNow()) { const fx = $('fx'); fx.hidden = false; xmasFx(fx); }
   try { await Promise.all([document.fonts.load('16px "DotGothic16"'), loadSprites()]); } catch (e) { }
   titleScreen();
 });

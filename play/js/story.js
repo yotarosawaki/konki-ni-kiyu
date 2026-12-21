@@ -106,6 +106,7 @@ const LOCS = {
   // ---------- 会社 ----------
   office: {
     name: 'かいしゃ', bg: 'office',
+    enter: async () => { if (typeof xmasOn === 'function' && xmasOn() && G.ch === 7 && once('bonenkai')) await xmasBonenkai(); },
     people: () => G.ch <= 7 ? ['yasu', 'misaki', 'boss', 'nishida'].filter(p => p !== 'misaki' || G.ch <= 6) : [],
     look: async () => { await say('オープン オフィス。', 'キーボードの 音と、空調の 音だけが 響いている。', G.ch === 7 ? 'カレンダーに「12/24 リリース」の 赤い 丸。' : '今日も 誰かが どこかで デプロイしている。'); },
     exam: () => {
@@ -807,6 +808,7 @@ function phoneOptions() {
     if (G.ch === 7 && !G.f.eveSet) { await say('オレ「イブ、あいてる？」', '……3時間後。', 'シオリ「……うん。あけて ある。17時で 閉館 だから、そのあと なら」'); G.f.eveSet = true; return; }
     await say(G.f.dating ? pick(['シオリ「今日は 返却本が 300冊。……おつかれ、私」', 'シオリ「おやすみ なさい。……また 明日」', 'シオリ「さっき 読んだ 本に、君みたいな 人が 出てきた。……サーバーの 話は なかった けど」']) : pick(['シオリ「……うん。」', 'シオリ「今日は、雨 でしたね。」', 'シオリ「おすすめの 本、また 探して おきます。」']));
   };
+  if (typeof xmasOn === 'function' && xmasOn() && G.ch === 7) o['イブの よやく'] = xmasReserve;
   o['ステータス'] = async () => { await say(`こころ：${G.mental} / 100\nちょきん：${G.money}万円\nすっぱいブドウに かった かず：${G.sourPassed || 0}`); };
   return o;
 }
@@ -822,6 +824,7 @@ async function yasuHint() {
   if (c === 5) h = !f.dating ? '告白は タイミングだ。相手の 困ってる 話を、まず 最後まで 聞け。……あと、掲示板は 見とけ' : 'おめでとう。……まだ 始まった ばかり だけどな';
   if (c === 6) h = !f.date6 ? 'デートは 相手の 好きな 場所に 行け。お前の 好きな 場所じゃ なくてな' : !f.bday ? '誕生日は、金額より 手間だ' : '他の 女の LINEは 返すなよ。絶対だ';
   if (c === 7) h = !f.jikka ? '一回 実家 帰れ。忘れもの、あるかも しれんぞ' : !f.ring ? '指輪、どうする？ 相手の 好み、聞いてるか？' : !f.dayoffDecided ? 'イブの 休み、部長に 言ったか？ ……ニシダが 育ってれば 何とか なる' : !f.eveSet ? 'で、肝心の 相手の 予定は 押さえたのか？' : '……明日だな。吐くなよ';
+  if (typeof xmasOn === 'function' && xmasOn() && c === 7 && f.eveSet && !f.reserved) h = 'で、店は？ イブの よやく は したのか。24日の 店は もう ほとんど 埋まってるぞ。ホテルは あきらめろ';
   await say('タツ「' + h + '」');
 }
 
@@ -970,9 +973,13 @@ async function finale() {
   }
   scene('street'); noface();
   await say('17時。', '街は、イルミネーションで 光っている。');
-  const pl = await ask('どこで つたえる？', ['ホテルの レストラン', 'とうきょうタワー', 'としょかんの まえ', 'いつもの こうえん']);
+  const placeOpts = ['ホテルの レストラン', 'とうきょうタワー', 'としょかんの まえ', 'いつもの こうえん'];
+  const xm = typeof xmasOn === 'function' && xmasOn();
+  if (xm && f.reserved) placeOpts.push('よやくした イタリアン');
+  const pl = await ask('どこで つたえる？', placeOpts);
+  if (xm && pl === 0) await xmasHotelFull();   // 24日の ホテルは 満席（ここで 終わる）
   const placeOK = pl === 2;
-  scene(['french', 'street', 'libnight', 'street'][pl], 'shiori', 'n');
+  scene(['french', 'street', 'libnight', 'street', 'french'][pl], 'shiori', 'n');
   if (pl === 0) await say('ホテルの 最上階。', 'シオリは、少し 緊張 している。', 'シオリ「……こういう ところ、慣れて なくて」');
   if (pl === 1) await say('タワーの 展望台は、カップルで 埋め尽くされて いた。', '……みんな、同じ ことを 考えている。', 'シオリ「……人、多いね」');
   if (pl === 2) {
@@ -981,6 +988,7 @@ async function finale() {
     else await say('シオリ「……ここ、私の 職場 だけど」', 'シオリ「……まあ、いいけど」');
   }
   if (pl === 3) await say('公園の ベンチは 冷たかった。', 'シオリ「……さむいね」');
+  if (pl === 4) await say('小さな イタリアン。キャンドルの 灯りが、ゆれている。', 'シオリ「……素敵。でも、隣の テーブルが 近いね」', '……聞かれている 気が する。');
   if (f.uwaki) {
     SFX.phone(); noface();
     await say('ポケットの スマホが、光った。');
@@ -1008,6 +1016,7 @@ async function finale() {
     else if (it === 'ポッキー') { await say('シオリ「……ポッキー。1本」', '……なぜ まだ 持って いたのか。'); }
     else if (it === 'かりた本') { face('shiori', 'ang'); await say('シオリ「……これ、返却 期限、半年 過ぎてる」'); love('shiori', -3); }
     else if (it === 'ハガキ') { await say('シオリ「同窓会の ハガキ……？ まだ 持ってたの」'); }
+    else if (it === 'かしつき') { await say('シオリ「……加湿器？」', 'シオリ「……図書館、乾燥するの。本のために」', '……意外と 喜ばれた。'); love('shiori', 1); }
     else await say('シオリは、首を かしげた。');
   }
   const words = shuffle([
@@ -1028,7 +1037,11 @@ async function finale() {
     await say('……長い、沈黙。', 'シオリの メガネが、少し 曇った。', 'シオリ「……ずるいよ」', 'シオリ「そんなの、断れない じゃない」');
     await END('true');
   }
-  if (L >= 16) { await say('シオリは、長い あいだ 黙って いた。'); await END('thinking'); }
+  if (L >= 16) {
+    await say('シオリは、長い あいだ 黙って いた。');
+    if (xm && !f.xmasRetry) await xmasSantaRetry(words);   // 聖夜の 奇跡（1回だけ）
+    await END('thinking');
+  }
   face('shiori', 'sad'); await END('gomen');
 }
 

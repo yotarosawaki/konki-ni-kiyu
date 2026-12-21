@@ -156,6 +156,22 @@
   footer .privacy { max-width: 36em; margin: 14px auto 0; font-family: var(--body); font-size: 12px; color: var(--steel); }
   footer { text-align: center; color: var(--steel); font-size: 12px; padding-block: 40px 32px; font-family: var(--dot); line-height: 1.9; }
 
+  /* ---------- 聖夜版（期間限定）---------- */
+  .xbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 18px; padding: 10px 16px;
+    background: repeating-linear-gradient(135deg, #b01800 0 14px, #0a5a22 14px 28px); border-bottom: 3px solid var(--paper);
+    font-family: var(--dot); text-align: center; text-shadow: 2px 2px 0 var(--ink); }
+  .xbar[hidden] { display: none; }
+  .xbar .xtag { color: var(--lantern); font-size: 17px; letter-spacing: .08em; }
+  .xbar .xcount { font-size: 15px; font-variant-numeric: tabular-nums; }
+  .xbar .xgo { color: var(--paper); background: var(--ink); border: 2px solid var(--paper); padding: 2px 12px; text-decoration: none; font-size: 15px; text-shadow: none; }
+  .xbar .xgo:hover, .xbar .xgo:focus-visible { color: var(--lantern); outline: none; }
+  .hero canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; max-height: none; object-fit: cover; pointer-events: none; }
+  #xmas .xlist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; text-align: left; }
+  #xmas .xlist .win { padding: 16px 18px; }
+  #xmas .xlist h3 { color: var(--lantern); margin-bottom: 6px; font-size: 19px; }
+  #xmas .xlist p { font-size: 14px; margin: 0; line-height: 1.8; }
+  #xmasEnds .label { margin-top: 18px; }
+  .xline { font-family: var(--dot); color: var(--blush); font-size: 15px; }
   @keyframes blink { 50% { opacity: 0; } }
   @media (max-width: 860px) {
     .cast { grid-template-columns: repeat(3, 1fr); }
@@ -167,6 +183,7 @@
     .hero canvas { aspect-ratio: 3 / 4; max-height: none; }
     .stats { grid-template-columns: 1fr 1fr; }
     .stats.real { grid-template-columns: 1fr; }
+    #xmas .xlist { grid-template-columns: 1fr; }
     .story, .sour, .tatsu { grid-template-columns: 1fr; }
     .tatsu canvas { max-width: 200px; }
     .cast { grid-template-columns: 1fr 1fr; }
@@ -182,8 +199,15 @@
 </head>
 <body>
 
+<div class="xbar" id="xmasBar" hidden>
+  <span class="xtag">★ 期間限定 聖夜版 公開中 ★</span>
+  <span class="xcount" id="xmasCount"></span>
+  <a class="xgo" href="play/" data-loc="xbar">あそぶ ▶</a>
+</div>
+
 <header class="hero">
   <canvas class="px" id="heroCv" width="192" height="128" aria-hidden="true"></canvas>
+  <canvas class="px fx" id="heroFx" width="192" height="128" aria-hidden="true" hidden></canvas>
   <div class="hero-copy">
     <h1 class="logo">婚期に消ゆ</h1>
     <div class="romaji">KONKI NI KIYU</div>
@@ -203,6 +227,19 @@
     <div class="win stat"><b>約1時間</b><span>1周のプレイ時間</span></div>
     <div class="win stat"><b>7回</b><span>すっぱいブドウ</span></div>
   </div>
+
+  <section id="xmas" aria-labelledby="h-xmas" hidden>
+    <div class="win">
+      <p class="label">XMAS EDITION</p>
+      <h2 id="h-xmas">聖夜版、はじまりました。12/25まで。</h2>
+      <p>街は雪とイルミネーション。登場人物は全員サンタ帽。婚活の難しさは、クリスマスでも変わりません。</p>
+      <div class="xlist">
+        <div class="win"><h3>期間限定の結末が6つ</h3><p>クリぼっち、予約が取れない、忘年会の二次会。聖夜ならではの終わり方が、BAD END 5つと隠しエンディング1つ。</p></div>
+        <div class="win"><h3>12月だけのイベント</h3><p>会社の忘年会（一発芸とプレゼント交換）。イブの夜の予約戦争。ホテルのレストランは、あきらめてください。</p></div>
+        <div class="win"><h3>聖夜の奇跡</h3><p>あと一歩でプロポーズに届かなかった人のところへ、赤い服の男が現れる、かもしれません。</p></div>
+      </div>
+    </div>
+  </section>
 
   <section id="story" aria-labelledby="h-story">
     <div class="story">
@@ -318,6 +355,17 @@
         <li class="q">？？？？？？</li>
         <li class="true">TRUE END ― ひとつだけ</li>
       </ul>
+      <div id="xmasEnds" hidden>
+        <p class="label">XMAS LIMITED ― 12/25まで</p>
+        <ul class="ends">
+          <li><em>BAD</em>クリぼっち・フルコース</li>
+          <li><em>BAD</em>イルミネーションは電気代</li>
+          <li><em>BAD</em>予約が取れない</li>
+          <li><em>BAD</em>リリース凍結期間</li>
+          <li><em>BAD</em>忘年会が本命</li>
+          <li class="true">SECRET ― 聖夜の奇跡</li>
+        </ul>
+      </div>
       <p>タイトルを見ただけで、だいたい何があったかは想像がつくはずです。それでも、見るとちょっと刺さります。</p>
     </div>
   </section>
@@ -333,6 +381,7 @@
         <div class="stat"><b id="rdRate" class="pink">―</b><span>バッドエンド率</span></div>
       </div>
       <p class="note realdata-note" id="rdNote">集計中……</p>
+      <p class="xline" id="rdXmas" hidden></p>
     </div>
   </section>
 
@@ -382,6 +431,7 @@
 </footer>
 
 <script>window.SPRITE_BASE = 'play/';</script>
+<script src="play/js/xmas.js"></script>
 <script src="play/js/analytics.js"></script>
 <script src="play/js/gfx.js"></script>
 <script>
@@ -389,13 +439,34 @@
   'use strict';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const paint = (cv, fn) => { GFX.init(cv); fn(); };
+  const XM = typeof xmasOn === 'function' && xmasOn();
+
+  // ---- 聖夜版（期間中だけ）----
+  if (XM) {
+    document.getElementById('xmasBar').hidden = false;
+    document.getElementById('xmas').hidden = false;
+    document.getElementById('xmasEnds').hidden = false;
+    const hf = document.getElementById('heroFx'); hf.hidden = false; xmasFx(hf, { flakes: 70 });
+    document.querySelectorAll('a[href="play/"]').forEach(a => { a.href = 'play/' + xmasQuery(); });
+    const cnt = document.getElementById('xmasCount');
+    const tickCount = () => {
+      const ms = xmasMsToEve();
+      if (ms > 0) { const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); cnt.textContent = '聖夜まで あと ' + d + '日 ' + h + '時間 ' + m + '分'; }
+      else cnt.textContent = 'いま、聖夜。12/25 まで';
+    };
+    tickCount(); setInterval(tickCount, 30000);
+    // エンディングの 数（通常 41 + 聖夜版 6）
+    document.querySelectorAll('.stat b').forEach(b => { if (b.textContent === '41') { b.textContent = '47'; b.nextElementSibling.textContent = 'エンディング（聖夜版 6つ込み）'; } });
+    document.querySelectorAll('h3').forEach(h => { if (h.textContent === '41のエンディング') h.textContent = '47のエンディング（聖夜版 限定 6つ込み）'; });
+  }
 
   // ヒーロー：タイトルと同じ夜の街。星だけゆっくり瞬く
   const hero = document.getElementById('heroCv');
   const drawHero = () => paint(hero, () => {
     BG.title();
     // 月がロゴに重なるので、右の空いた空へ移す
-    E(160, 20, 8, 8, C.dnavy); E(178, 58, 6, 6, C.YL); E(181, 56, 5, 5, C.dnavy);
+    if (XM) { E(160, 20, 8, 8, C.dnavy); E(181, 38, 6, 6, C.YL); E(184, 36, 5, 5, C.dnavy); }
+    else { E(160, 20, 8, 8, C.dnavy); E(178, 58, 6, 6, C.YL); E(181, 56, 5, 5, C.dnavy); }
     if (!reduce) { const r = Math.random; for (let i = 0; i < 6; i++) R(r() * 192 | 0, r() * 56 | 0, 1, 1, C.yl); }
   });
   drawHero(); if (!reduce) setInterval(drawHero, 900);
@@ -439,7 +510,7 @@
     const tx = tc.getContext('2d'); tx.imageSmoothingEnabled = false; tx.drawImage(tmp, 48, 16, 96, 112, 0, 0, 96, 112);
   };
   // 計測：遊ぶボタン、御社サイトへのリンク
-  document.querySelectorAll('a.btn[data-loc]').forEach(a => a.addEventListener('click', () => track('play_click', { location: a.dataset.loc })));
+  document.querySelectorAll('a[data-loc]').forEach(a => a.addEventListener('click', () => track('play_click', { location: a.dataset.loc, xmas: XM ? 1 : 0 })));
   document.querySelectorAll('footer a[href^="https://cf-m.jp"]').forEach(a => a.addEventListener('click', () => track('company_link_click', { location: 'lp_footer' })));
   Promise.all([document.fonts ? document.fonts.ready : 0, loadSprites()]).then(run, run);
 
@@ -463,6 +534,14 @@
       document.getElementById('rdBad').textContent = bad.toLocaleString('ja-JP') + '回';
       document.getElementById('rdRate').textContent = rate + '%';
       note.textContent = '本サイトでの プレイ実績（自動集計・参考値）。ページの 表示ごとに 更新 されます。';
+      if (XM) {
+        // 聖夜版だけの 集計。取れなくても 上の 数字には 影響させない
+        try {
+          const xb = await get('xmasBad'), xa = await get('xmasAttempts');
+          const line = document.getElementById('rdXmas');
+          if (xa >= 5) { line.textContent = '聖夜版では、' + xa.toLocaleString('ja-JP') + '回の挑戦のうち、' + xb.toLocaleString('ja-JP') + '回が BAD END に消えました。'; line.hidden = false; }
+        } catch (e2) { }
+      }
     } catch (e) {
       document.getElementById('realdata').hidden = true;
     }

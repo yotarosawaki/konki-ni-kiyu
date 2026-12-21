@@ -38,6 +38,8 @@
   #cmds.two li button { padding-left: 18px; white-space: nowrap; }
   #picwin { padding: 9px; overflow: hidden; cursor: pointer; }
   #pic { display: block; width: 100%; max-width: 100%; aspect-ratio: 3 / 2; image-rendering: pixelated; image-rendering: crisp-edges; background: #000; }
+  /* 聖夜版：雪とイルミネーションを 重ねる（クリックは 下の 画面に 通す） */
+  #fx { position: absolute; left: 9px; top: 9px; width: calc(100% - 18px); aspect-ratio: 3 / 2; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; }
   #cmdwin { display: flex; flex-direction: column; gap: 6px; }
   #cmdtitle { color: var(--gold); font-size: 14px; letter-spacing: .1em; min-height: 1.4em; }
   ul { list-style: none; margin: 0; padding: 0; }
@@ -100,7 +102,7 @@
 
 <div id="app">
   <div id="top">
-    <div class="win" id="picwin"><canvas id="pic" width="192" height="128" aria-label="ゲーム画面"></canvas></div>
+    <div class="win" id="picwin"><canvas id="pic" width="192" height="128" aria-label="ゲーム画面"></canvas><canvas id="fx" width="192" height="128" aria-hidden="true" hidden></canvas></div>
     <div class="win" id="cmdwin">
       <div id="cmdtitle"></div>
       <ul id="cmds"></ul>
@@ -116,10 +118,12 @@
   <div id="privacy" data-analytics-note hidden>このサイトでは、利用状況を知るためにGoogleアナリティクスを使っています。閲覧したページや操作の情報が、Cookieなどを通じてGoogleに送られます（名前など個人を特定する情報は含みません）。<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">詳しくはこちら</a></div>
 </div>
 
+<script src="js/xmas.js"></script>
 <script src="js/analytics.js"></script>
 <script src="js/counter.js"></script>
 <script src="js/gfx.js"></script>
 <script src="js/advisor.js"></script>
 <script src="js/story.js"></script>
+<script src="js/xmas-story.js"></script>
 <script src="js/bgm.js"></script>
 <script src="js/engine.js"></script>
