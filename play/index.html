@@ -87,12 +87,19 @@
   @keyframes blink { 50% { opacity: 0; } }
   @keyframes pop { 0% { opacity: 0; top: 24px; } 15% { opacity: 1; top: 14px; } 80% { opacity: 1; } 100% { opacity: 0; top: 6px; } }
   @media (max-width: 620px) {
-    body { font-size: 15px; }
-    #top { grid-template-columns: 1fr; }
-    #cmdwin { padding: 8px 10px; }
-    #cmds { grid-template-columns: 1fr 1fr; }
-    #cmds.two { grid-template-columns: 1fr 1fr; }
-    #msgwin { min-height: 10.5em; }
+    body { font-size: 15px; padding: 0 10px; }
+    /* スマホ：絵 → メッセージ → コマンドの 順に して、小さい 画面でも 文章が 見える ように する */
+    #app { padding-block: 8px 16px; gap: 8px; }
+    #top { display: contents; }
+    #picwin { order: 1; }
+    #msgwin { order: 2; min-height: 7.5em; padding: 8px 12px; }
+    #cmdwin { order: 3; padding: 8px 12px; gap: 2px; }
+    #status { order: 4; }
+    #foot { order: 5; }
+    #privacy { order: 6; }
+    #cmds, #cmds.two { grid-template-columns: 1fr 1fr; }
+    #cmds li button { padding-block: 2px; }
+    #msgtext { min-height: 2.6em; }
   }
   @media (prefers-reduced-motion: reduce) {
     li button.cur::before, #more { animation: none; }

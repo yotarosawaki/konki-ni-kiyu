@@ -102,6 +102,7 @@ function menu(items, opt = {}) {
     li.appendChild(b); ul.appendChild(li);
   });
   ul.classList.toggle('two', !!opt.two);
+  if (opt.inMsg) { try { $('msgwin').scrollIntoView({ block: 'nearest' }); } catch (e) { } }
   IN.items = list; IN.idx = 0; IN.cancel = !!opt.cancel; IN.ul = ul; IN.two = !!opt.two;
   renderMenu();
   return new Promise(r => {

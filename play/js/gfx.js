@@ -382,24 +382,33 @@ function drawPersonRaw(id, ex = 'n', x = 96) {
 // 立ち絵（画像）でも ドット絵でも、いったん 別キャンバスに 描いて 頭の位置を さがし、帽子を かぶせる。
 let _xc = null;
 const isXmas = () => typeof xmasOn === 'function' && xmasOn();
-function santaHat(c, cxh, brimY, hw) {
+function santaHat(c, cxh, brimY, bw) {
+  // 頭の はばに あわせた サンタ帽。先端は 右へ たれ、ふちは 頭に そって 丸く。
   const prev = cx; cx = c;
-  const bw = Math.max(26, Math.round(hw * 0.98)), x0 = Math.round(cxh - bw / 2);
-  const hh = Math.max(15, Math.round(bw * 0.52));
-  for (let i = 0; i < hh; i++) {
-    const t = i / hh;
-    const w = Math.max(6, Math.round(bw * 0.88 * (1 - t) + 6 * t));
-    const off = Math.round(Math.sin(t * Math.PI * 0.62) * bw * 0.2);
-    const lx = x0 + Math.round((bw - w) / 2) + off;
-    R(lx, brimY - 1 - i, w, 1, C.RED);
-    R(lx + w - 2, brimY - 1 - i, 2, 1, C.red);
-    if (i % 5 === 2) R(lx + 2, brimY - 1 - i, 2, 1, '#fc8060');
+  // 高さ：横はばの 6割まで。ただし 画面の 上に はみ出さない ように、ふちの 位置から 上限を 決める
+  const hh = Math.max(14, Math.min(Math.round(bw * 0.62), Math.floor((brimY - 3 - 0.32 * bw) / 0.81)));
+  const P0 = [cxh - bw * 0.04, brimY - 1], P1 = [cxh + bw * 0.06, brimY - hh * 1.35], P2 = [cxh + bw * 0.6, brimY - hh * 0.55];
+  const pts = [];
+  for (let i = 0; i <= 52; i++) {
+    const t = i / 52, u = 1 - t;
+    pts.push([u * u * P0[0] + 2 * u * t * P1[0] + t * t * P2[0], u * u * P0[1] + 2 * u * t * P1[1] + t * t * P2[1], bw * 0.47 * Math.pow(1 - t, 0.85) + 2.4 * t]);
   }
-  const tipX = x0 + Math.round(bw / 2) + Math.round(Math.sin(0.62 * Math.PI) * bw * 0.2) + 3;
-  const tipY = brimY - hh;
-  E(tipX, tipY + 2, 3, 3, C.w); R(tipX - 1, tipY, 2, 1, C.G);
-  R(x0 - 2, brimY, bw + 4, 4, C.w); R(x0 - 2, brimY + 3, bw + 4, 1, C.G);
-  R(x0 - 2, brimY, 2, 1, C.k); R(x0 + bw, brimY, 2, 1, C.k);
+  const rr = r => Math.max(2, Math.round(r));
+  c.save(); c.beginPath(); c.rect(0, 0, W, brimY + 1); c.clip();          // ふちより 下には はみ出さない
+  for (const [x, y, r] of pts) E(Math.round(x + 1.5), Math.round(y + 1), rr(r), rr(r), '#a02000');           // かげ
+  for (const [x, y, r] of pts) E(Math.round(x), Math.round(y), rr(r), rr(r), C.RED);                         // 本体
+  for (let i = 0; i < pts.length * 0.72; i++) { const [x, y, r] = pts[i]; E(Math.round(x - r * 0.4), Math.round(y - r * 0.3), Math.max(1, Math.round(r * 0.2)), Math.max(1, Math.round(r * 0.42)), '#fc8464'); }  // ハイライト
+  c.restore();
+  const tx = Math.round(P2[0]), ty = Math.round(P2[1]);                                                       // ぼんぼん
+  E(tx + 1, ty + 2, 4, 4, '#bcbcbc'); E(tx, ty + 1, 4, 4, C.w); R(tx - 2, ty - 1, 2, 1, '#fcfcfc');
+  const x0 = Math.round(cxh - bw / 2) - 1;                                                                    // ふち（頭に そって 中央が さがる）
+  for (let x = 0; x < bw + 3; x++) {
+    const t = x / (bw + 2), dy = Math.round(2.6 * Math.sin(Math.PI * t)), yy = brimY + dy - 2, edge = x < 2 || x > bw;
+    R(x0 + x, yy, 1, 5, edge ? '#dcdcdc' : C.w);
+    R(x0 + x, yy + 4, 1, 1, '#bcbcbc');
+    if (x % 3 === 1) R(x0 + x, yy + 5, 1, 1, '#e4e4e4');
+    if (x % 5 === 0) R(x0 + x, yy - 1, 1, 1, '#f4f4f4');
+  }
   cx = prev;
 }
 function drawPerson(id, ex = 'n', x = 96) {
@@ -413,10 +422,17 @@ function drawPerson(id, ex = 'n', x = 96) {
     let top = -1;
     for (let y = 0; y < H && top < 0; y++) for (let xx = 0; xx < W; xx++) if (d[(y * W + xx) * 4 + 3] > 40) { top = y; break; }
     if (top >= 0) {
-      const my = top + Math.round((H - top) * 0.13);
-      let x0 = W, x1 = 0;
-      for (let xx = 0; xx < W; xx++) if (d[(my * W + xx) * 4 + 3] > 40) { x0 = Math.min(x0, xx); x1 = Math.max(x1, xx); }
-      if (x1 > x0) santaHat(o, (x0 + x1) / 2, top + Math.round((H - top) * 0.17), x1 - x0);
+      // 先頭の 行から 中心を、すこし 下の 行で 頭の はば（つながった 部分）を はかる
+      const al = (xx, yy) => d[(yy * W + xx) * 4 + 3] > 40;
+      let a0 = W, a1 = 0; const ty = top + 2;
+      for (let xx = 0; xx < W; xx++) if (al(xx, ty)) { a0 = Math.min(a0, xx); a1 = Math.max(a1, xx); }
+      const cxh = Math.round((a0 + a1) / 2), my = Math.min(H - 1, top + Math.round((H - top) * 0.27));
+      let l = cxh, r = cxh;
+      if (al(cxh, my)) { while (l > 0 && al(l - 1, my)) l--; while (r < W - 1 && al(r + 1, my)) r++; }
+      else { l = cxh - 20; r = cxh + 20; }
+      const bw = Math.max(30, Math.min(74, Math.round((r - l) * 0.9)));
+      const isSprite = !!(SPR[id + '_' + ex] || SPR[id + '_n']);   // 立ち絵画像か、ドット絵か
+      santaHat(o, cxh, top + Math.round((H - top) * (isSprite ? 0.2 : 0.12)), bw);
     }
   } catch (e) { }
   main.drawImage(_xc, 0, 0);
