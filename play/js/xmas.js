@@ -7,21 +7,15 @@
   var END = Date.UTC(2026, 11, 25, 14, 59, 59);    // 12/25 23:59:59 JST
   var EVE = Date.UTC(2026, 11, 23, 15, 0, 0);      // 12/24 00:00 JST（聖夜のはじまり）
 
-  // ?xmas=1 で 期間外でも 聖夜版、?xmas=0 で 期間中でも 通常版（確認用）
-  var param = null;
-  try { param = new URLSearchParams(location.search).get('xmas'); } catch (e) { }
-
   window.xmasOn = function () {
-    if (param === '1') return true;
-    if (param === '0') return false;
     var t = Date.now();
     return t >= START && t <= END;
   };
   // 聖夜（12/24 0:00）までの のこり ミリ秒。すぎていれば 0
   window.xmasMsToEve = function () { return Math.max(0, EVE - Date.now()); };
   window.xmasIsEve = function () { var t = Date.now(); return t >= EVE && t <= END; };
-  // 別ページへの リンクに、確認用の ?xmas=… を 引きつぐ
-  window.xmasQuery = function () { return param === null ? '' : '?xmas=' + param; };
+  // URLでの 切りかえ（?xmas=…）は 公開終了に ともない 廃止。呼び出し元の ために 空文字を 返す
+  window.xmasQuery = function () { return ''; };
 
   // ---- 雪 + イルミネーションを、重ねた キャンバスに 描く ----
   // canvas は 192x128 など 小さい解像度。ドットを 大きく 見せる ため、拡大は CSS に まかせる。
